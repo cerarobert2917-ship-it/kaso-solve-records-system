@@ -1,0 +1,1 @@
+[[], {' AND c.status = ?': 'params[] = $status;'}, {' AND DATE(c.date_filed) >= ?': 'params[] = $start_date;'}, {' AND DATE(c.date_filed) <= ?': 'params[] = $end_date;'}, {'stmt->fetchAll(PDO': 'FETCH_ASSOC);\n    \n    echo', '<p>Query: $q</p>";\n    echo': 'p>Params:'}]

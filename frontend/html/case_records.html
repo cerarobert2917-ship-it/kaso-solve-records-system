@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Records - Kaso-Solve</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <style>
+        .case-details p { margin-bottom: 10px; font-size: 1.05rem; }
+        .case-details strong { display: inline-block; width: 180px; color: #444; }
+
+        @media print {
+            .sidebar, .topbar, .filters, .btn-add, #searchForm, .modal-overlay {
+                display: none !important;
+            }
+            .main-content {
+                margin-left: 0 !important;
+                padding: 0 !important;
+            }
+            .data-table th:last-child,
+            .data-table td:last-child {
+                display: none;
+            }
+            .data-table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            .data-table th, .data-table td {
+                border: 1px solid #333;
+                padding: 8px;
+                text-align: left;
+            }
+            body {
+                background: white;
+                color: black;
+            }
+            .dashboard-container::before {
+                content: "Case Records";
+                display: block;
+                font-size: 1.5rem;
+                font-weight: bold;
+                text-align: center;
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/logo.png" alt="Logo" class="sidebar-logo">
+                <h2>Kaso-Solve Records System</h2>
+            </div>
+            
+            <ul class="nav-links">
+                <li><a href="dashboard.html"><i class="fas fa-chart-line"></i> <span>Dashboard</span></a></li>
+                <li class="active"><a href="case_records.html"><i class="fas fa-folder-open"></i> <span>Case Records</span></a></li>
+                <li><a href="hearing_schedule.html"><i class="fas fa-calendar-alt"></i> <span>Hearing Schedule</span></a></li>
+                <li><a href="documents.html"><i class="fas fa-file-alt"></i> <span>Documents</span></a></li>
+                <li><a href="reports.html"><i class="fas fa-chart-pie"></i> <span>Reports</span></a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+                <li class="logout"><a href="#" onclick="showLogoutModal(); return false;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+
+            <!-- Logout -->
+            <div id="logoutModal" class="modal-overlay" onclick="if(event.target === this) closeLogoutModal();">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 style="color: var(--text-main);">Confirm Logout</h2>
+                        <span class="close-modal" onclick="closeLogoutModal()">&times;</span>
+                    </div>
+                    <div style="text-align: center; padding: 1rem 0;">
+                        <div style="font-size: 4rem; color: var(--primary-color); margin-bottom: 1rem;">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </div>
+                        <h3 style="margin-bottom: 1rem; color: var(--text-main);">Are you sure you want to logout?</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 2rem;">You will need to sign in again to access your account.</p>
+                        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                            <button onclick="closeLogoutModal()" style="padding: 0.8rem 2rem; border: 1px solid var(--border-color); border-radius: 8px; background: white; color: var(--text-main); cursor: pointer; font-weight: 600;">Cancel</button>
+                            <a href="../../backend/logout.php" style="padding: 0.8rem 2rem; border: none; border-radius: 8px; background: var(--primary-color); color: white; cursor: pointer; font-weight: 600; text-decoration: none;">Yes, Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <h1>Kaso-Solve Records System</h1>
+                <div class="user-profile" onclick="window.location.href='settings.html'">
+                    <div class="avatar" id="user-avatar">U</div>
+                </div>
+            </header>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <div style="flex: 1; max-width: 400px;">
+                <form id="searchForm">
+                    <input type="text" id="searchInput" class="search-bar" placeholder="Search by case number, complainant, or offender...">
+                </form>
+            </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button class="btn-add" onclick="window.print()">
+                        <i class="fas fa-print"></i> Print Case Record
+                    </button>
+                    <button class="btn-add" id="btnAddCase">
+                        <i class="fas fa-plus"></i> Add Case
+                    </button>
+                </div>
+            </div>
+
+            <div class="filters" id="filterContainer">
+                <button class="filter-pill active" data-filter="All">All Cases</button>
+                <button class="filter-pill" data-filter="Pending">Pending</button>
+                <button class="filter-pill" data-filter="Settled">Settled</button>
+                <button class="filter-pill" data-filter="Unsettled">Unsettled</button>
+            </div>
+
+            <section class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Case Number</th>
+                            <th>Complainant</th>
+                            <th>Complainant Address</th>
+                            <th>Offender</th>
+                            <th>Offender Address</th>
+                            <th>Complaint Type</th>
+                            <th>Date Filed</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="casesTableBody">
+                        <tr><td colspan="9" style="text-align: center;">Loading cases...</td></tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add Case Modal -->
+    <div class="modal-overlay" id="addCaseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Case Record</h2>
+                <span class="close-modal" onclick="closeModal('addCaseModal')">&times;</span>
+            </div>
+            <form action="../../backend/add_case_handler.php" method="POST">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>Case Number</label>
+                        <input type="text" id="case_number" name="case_number" placeholder="Auto-generated or manual entry" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Complainant Name</label>
+                        <input type="text" name="complainant_name" placeholder="Full Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Complainant Address</label>
+                        <input type="text" name="complainant_address" placeholder="Complete Address" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Offender Name</label>
+                        <input type="text" name="offender_name" placeholder="Full Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Offender Address</label>
+                        <input type="text" name="offender_address" placeholder="Complete Address" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Select Complaint Type</label>
+                        <select name="complaint_type" required>
+                            <option value="">Select type...</option>
+                            <option value="Noise Complaint">Noise Complaint</option>
+                            <option value="Property Dispute">Property Dispute</option>
+                            <option value="Verbal Altercation">Verbal Altercation</option>
+                            <option value="Theft">Theft</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date Filed</label>
+                        <input type="date" name="date_filed" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Initial Status</label>
+                        <select name="status" required>
+                            <option value="Pending">Pending</option>
+                            <option value="Settled">Settled</option>
+                            <option value="Unsettled">Unsettled</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">Save Case</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Case Modal -->
+    <div class="modal-overlay" id="editCaseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Case Record</h2>
+                <span class="close-modal" onclick="closeModal('editCaseModal')">&times;</span>
+            </div>
+            <form id="editCaseForm">
+                <input type="hidden" id="edit_case_id" name="id">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>Case Number</label>
+                        <input type="text" id="edit_case_number" name="case_number" required readonly style="background:#eee; cursor:not-allowed;">
+                    </div>
+                    <div class="form-group">
+                        <label>Complainant Name</label>
+                        <input type="text" id="edit_complainant_name" name="complainant_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Complainant Address</label>
+                        <input type="text" id="edit_complainant_address" name="complainant_address" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Offender Name</label>
+                        <input type="text" id="edit_offender_name" name="offender_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Offender Address</label>
+                        <input type="text" id="edit_offender_address" name="offender_address" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Select Complaint Type</label>
+                        <select id="edit_complaint_type" name="complaint_type" required>
+                            <option value="">Select type...</option>
+                            <option value="Noise Complaint">Noise Complaint</option>
+                            <option value="Property Dispute">Property Dispute</option>
+                            <option value="Verbal Altercation">Verbal Altercation</option>
+                            <option value="Theft">Theft</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date Filed</label>
+                        <input type="date" id="edit_date_filed" name="date_filed" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="edit_status" name="status" required>
+                            <option value="Pending">Pending</option>
+                            <option value="Settled">Settled</option>
+                            <option value="Unsettled">Unsettled</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">Update Case</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Case Modal -->
+    <div class="modal-overlay" id="viewCaseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>View Case Details</h2>
+                <span class="close-modal" onclick="closeModal('viewCaseModal')">&times;</span>
+            </div>
+            <div class="case-details">
+                <p><strong>Case Number:</strong> <span id="view_case_number"></span></p>
+                <p><strong>Complainant:</strong> <span id="view_complainant"></span></p>
+                <p><strong>Complainant Address:</strong> <span id="view_complainant_address"></span></p>
+                <p><strong>Offender:</strong> <span id="view_offender"></span></p>
+                <p><strong>Offender Address:</strong> <span id="view_offender_address"></span></p>
+                <p><strong>Type:</strong> <span id="view_type"></span></p>
+                <p><strong>Date Filed:</strong> <span id="view_date"></span></p>
+                <p><strong>Status:</strong> <span id="view_status"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/case_records.js?v=4"></script>
+    <script src="../js/profile.js?v=1"></script>
+    <script>
+        function showLogoutModal() {
+            document.getElementById('logoutModal').style.display = 'flex';
+        }
+
+        function closeLogoutModal() {
+            document.getElementById('logoutModal').style.display = 'none';
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeLogoutModal();
+            }
+        });
+    </script>
+</body>
+</html>

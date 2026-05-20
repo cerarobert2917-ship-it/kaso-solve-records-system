@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hearing Schedule - Kaso-Solve</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <style>
+        .case-details p { margin-bottom: 10px; font-size: 1.05rem; }
+        .case-details strong { display: inline-block; width: 180px; color: #444; }
+
+        /* Enhanced View Modal Styles */
+        .detail-section {
+            margin-bottom: 2rem;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f8f9fa;
+        }
+
+        .section-title {
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem 1.5rem;
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            padding: 1.5rem;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .detail-item.full-width {
+            grid-column: span 2;
+        }
+
+        .detail-label {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            font-size: 1rem;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        /* Hearing Table */
+        .hearing-table-wrapper {
+            padding: 0 1.5rem 1.5rem;
+        }
+
+        .hearing-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.5rem;
+        }
+
+        .hearing-table th,
+        .hearing-table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .hearing-table th {
+            background: #e9ecef;
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+        }
+
+        .hearing-table tr:hover {
+            background: #f1f3f4;
+        }
+
+        .hearing-status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-scheduled { background: #e3f2fd; color: #1565c0; }
+        .status-completed { background: #e8f5e9; color: #2e7d32; }
+        .status-cancelled { background: #ffebee; color: #c62828; }
+        .status-rescheduled { background: #fff3e0; color: #e65100; }
+
+        /* Witness Items */
+        .witness-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border: 1px solid #dee2e6;
+        }
+
+        .witness-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e3f2fd;
+            color: #1976d2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .witness-details {
+            flex: 1;
+        }
+
+        .witness-name {
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+
+        .witness-type {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .witness-action {
+            padding: 0.5rem 1rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .witness-action:hover {
+            background: var(--primary-dark);
+        }
+
+        .no-data-message {
+            padding: 1.5rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        /* Collapsible Witness Section Styles */
+        .collapsible-section {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        /* Modal Styles for Better Usability */
+        .modal-content {
+            max-height: 85vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Ensure form takes remaining space */
+        #addScheduleForm,
+        #editScheduleForm {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* Prevent modal from being too wide on large screens */
+        @media (min-width: 768px) {
+            .modal-content {
+                max-width: 800px;
+                margin: 1.5rem auto;
+            }
+        }
+
+        .collapsible-section.collapsed {
+            background: #f8f9fa;
+        }
+
+        .collapsible-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s ease;
+        }
+
+        .collapsible-header:hover {
+            background: var(--primary-dark);
+        }
+
+        .collapsible-header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .collapsible-header-left i {
+            font-size: 1.2rem;
+        }
+
+        .collapsible-toggle {
+            transition: transform 0.3s ease;
+        }
+
+        .collapsible-section.collapsed .collapsible-toggle {
+            transform: rotate(-90deg);
+        }
+
+        .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+            background: #f8f9fa;
+        }
+
+        .collapsible-content.expanded {
+            max-height: 500px;
+        }
+
+        .collapsible-body {
+            padding: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/logo.png" alt="Logo" class="sidebar-logo">
+                <h2>Kaso-Solve Records System</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html"><i class="fas fa-chart-line"></i> <span>Dashboard</span></a></li>
+                <li><a href="case_records.html"><i class="fas fa-folder-open"></i> <span>Case Records</span></a></li>
+                <li class="active"><a href="hearing_schedule.html"><i class="fas fa-calendar-alt"></i> <span>Hearing Schedule</span></a></li>
+                <li><a href="documents.html"><i class="fas fa-file-alt"></i> <span>Documents</span></a></li>
+                <li><a href="reports.html"><i class="fas fa-chart-pie"></i> <span>Reports</span></a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+                <li class="logout"><a href="#" onclick="showLogoutModal(); return false;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+
+            <!-- Logout Confirmation Modal -->
+            <div id="logoutModal" class="modal-overlay" onclick="if(event.target === this) closeLogoutModal();">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 style="color: var(--text-main);">Confirm Logout</h2>
+                        <span class="close-modal" onclick="closeLogoutModal()">&times;</span>
+                    </div>
+                    <div style="text-align: center; padding: 1rem 0;">
+                        <div style="font-size: 4rem; color: var(--primary-color); margin-bottom: 1rem;">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </div>
+                        <h3 style="margin-bottom: 1rem; color: var(--text-main);">Are you sure you want to logout?</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 2rem;">You will need to sign in again to access your account.</p>
+                        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                            <button onclick="closeLogoutModal()" style="padding: 0.8rem 2rem; border: 1px solid var(--border-color); border-radius: 8px; background: white; color: var(--text-main); cursor: pointer; font-weight: 600;">Cancel</button>
+                            <a href="../../backend/logout.php" style="padding: 0.8rem 2rem; border: none; border-radius: 8px; background: var(--primary-color); color: white; cursor: pointer; font-weight: 600; text-decoration: none;">Yes, Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <h1>Kaso-Solve Records System</h1>
+                <div class="user-profile" onclick="window.location.href='settings.html'">
+                    <div class="avatar" id="user-avatar">U</div>
+                </div>
+            </header>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <div class="view-toggles" style="margin-bottom: 0;">
+                    <a href="#" class="active" id="btn-view-table">Table View</a>
+                    <a href="#" id="btn-view-calendar">Calendar View</a>
+                </div>
+                <button class="btn-add" id="btnAddSchedule">
+                    <i class="fas fa-plus"></i> Add Schedule
+                </button>
+            </div>
+
+            <!-- Table View Container -->
+            <div id="tableView">
+                <section class="table-container" style="margin-bottom: 2rem;">
+                    <h3 style="color: #4caf50; margin-bottom: 1rem;">First Hearing Schedule</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Case Number</th>
+                                <th>Complainant</th>
+                                <th>Complainant Address</th>
+                                <th>Offender</th>
+                                <th>Offender Address</th>
+                                <th>Hearing Type</th>
+                                <th>Hearing Date</th>
+                                <th>Time</th>
+                                <th>Assigned Lupon Member</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="firstHearingBody">
+                            <tr><td colspan="11" style="text-align: center;">Loading schedules...</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section class="table-container">
+                    <h3 style="color: #9c27b0; margin-bottom: 1rem;">Second Hearing Schedule</h3>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Case Number</th>
+                                <th>Complainant</th>
+                                <th>Complainant Address</th>
+                                <th>Offender</th>
+                                <th>Offender Address</th>
+                                <th>Hearing Type</th>
+                                <th>Hearing Date</th>
+                                <th>Time</th>
+                                <th>Assigned Lupon Member</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="secondHearingBody">
+                            <tr><td colspan="11" style="text-align: center;">Loading schedules...</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+            </div>
+
+<!-- Calendar View Container -->
+            <div id="calendarView" style="display: none;">
+                <div class="calendar-controls" style="margin-bottom: 1.5rem; background: var(--card-bg); padding: 1rem 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                    <div style="display: flex; gap: 1rem; align-items: flex-end;">
+                        <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                            <label for="monthSelect" style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">Month</label>
+                            <select id="monthSelect" style="padding: 0.5rem 1rem; border: 1px solid var(--border-color); border-radius: 8px; background: white; font-size: 0.95rem; color: var(--text-main); cursor: pointer; min-width: 120px;">
+                                <option value="0">January</option>
+                                <option value="1">February</option>
+                                <option value="2">March</option>
+                                <option value="3">April</option>
+                                <option value="4">May</option>
+                                <option value="5">June</option>
+                                <option value="6">July</option>
+                                <option value="7">August</option>
+                                <option value="8">September</option>
+                                <option value="9">October</option>
+                                <option value="10">November</option>
+                                <option value="11">December</option>
+                            </select>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                            <label for="yearSelect" style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">Year</label>
+                            <select id="yearSelect" style="padding: 0.5rem 1rem; border: 1px solid var(--border-color); border-radius: 8px; background: white; font-size: 0.95rem; color: var(--text-main); cursor: pointer; min-width: 100px;">
+                                <option value="2020">2020</option>
+                                <option value="2021">2021</option>
+                                <option value="2022">2022</option>
+                                <option value="2023">2023</option>
+                                <option value="2024">2024</option>
+                                <option value="2025">2025</option>
+                                <option value="2026" selected>2026</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div id="calendarContent">
+                    <!-- Calendar will be injected here via JS -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Schedule Modal -->
+    <div class="modal-overlay" id="addScheduleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Hearing Schedule</h2>
+                <span class="close-modal" onclick="closeModal('addScheduleModal')">&times;</span>
+            </div>
+            <form id="addScheduleForm">
+                <input type="hidden" name="view_return" id="add_view_return" value="table">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>Case Number</label>
+                        <input type="text" name="case_number" id="add_case_number" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Complainant</label>
+                        <input type="text" name="complainant" id="add_complainant" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Complainant Address</label>
+                        <input type="text" name="complainant_address" id="add_complainant_address" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Offender</label>
+                        <input type="text" name="offender" id="add_offender" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Offender Address</label>
+                        <input type="text" name="offender_address" id="add_offender_address" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Hearing Date</label>
+                        <input type="date" name="hearing_date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Time</label>
+                        <input type="time" name="time" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Assigned Lupon Member</label>
+                        <input type="text" name="lupon_name" id="add_lupon_name" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Complaint Type</label>
+                        <input type="text" name="complaint_type" id="add_complaint_type" readonly style="background:#f5f5f5; cursor:not-allowed;">
+                    </div>
+                    <div class="form-group">
+                        <label>Hearing Type</label>
+                        <select name="hearing_type" required>
+                            <option value="">Select hearing type...</option>
+                            <option value="Mediation">Mediation</option>
+                            <option value="Conciliation">Conciliation</option>
+                            <option value="Arbitration">Arbitration</option>
+                            <option value="Follow-up Hearing">Follow-up Hearing</option>
+                            <option value="Final Hearing / Resolution">Final Hearing / Resolution</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select name="status" required>
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                            <option value="Rescheduled">Rescheduled</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Hearing Phase</label>
+                        <select name="hearing_phase" id="add_hearing_phase" required>
+                            <option value="First Hearing">First Hearing</option>
+                            <option value="Second Hearing">Second Hearing</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Collapsible Witness Information Section -->
+                <div class="collapsible-section collapsed" id="witnessSection">
+                    <div class="collapsible-header" onclick="toggleWitnessSection()">
+                        <div class="collapsible-header-left">
+                            <i class="fas fa-user-friends"></i>
+                            <span>Witness Information</span>
+                        </div>
+                        <i class="fas fa-chevron-down collapsible-toggle"></i>
+                    </div>
+                    <div class="collapsible-content" id="witnessContent">
+                        <div class="collapsible-body">
+                            <div class="form-grid">
+                                <div class="form-group full-width">
+                                    <label>Witness Name</label>
+                                    <input type="text" name="witness_name" id="add_witness_name" placeholder="Enter full name of witness">
+                                </div>
+                                <div class="form-group full-width">
+                                    <label>Witness Address</label>
+                                    <input type="text" name="witness_address" id="add_witness_address" placeholder="Enter complete address">
+                                </div>
+                                <div class="form-group full-width">
+                                    <label>Witness Statement</label>
+                                    <textarea name="witness_statement" id="add_witness_statement" rows="4" placeholder="Enter witness statement or affidavit content" style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem; resize: vertical; min-height: 100px;"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">Save Schedule</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Schedule Modal -->
+    <div class="modal-overlay" id="editScheduleModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Hearing Schedule</h2>
+                <span class="close-modal" onclick="closeModal('editScheduleModal')">&times;</span>
+            </div>
+            <form id="editScheduleForm">
+                <input type="hidden" name="id" id="edit_sched_id">
+                <input type="hidden" name="case_id" id="edit_case_id">
+                <input type="hidden" name="witness_id" id="edit_witness_id">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>Case Number</label>
+                        <input type="text" name="case_number" id="edit_case_number" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Complainant</label>
+                        <input type="text" name="complainant" id="edit_complainant" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Complainant Address</label>
+                        <input type="text" name="complainant_address" id="edit_complainant_address" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Offender</label>
+                        <input type="text" name="offender" id="edit_offender" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Offender Address</label>
+                        <input type="text" name="offender_address" id="edit_offender_address" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Hearing Date</label>
+                        <input type="date" name="hearing_date" id="edit_hearing_date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Time</label>
+                        <input type="time" name="time" id="edit_time" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Assigned Lupon Member</label>
+                        <input type="text" name="lupon_name" id="edit_lupon_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Hearing Type</label>
+                        <select name="hearing_type" id="edit_hearing_type" required>
+                            <option value="Mediation">Mediation</option>
+                            <option value="Conciliation">Conciliation</option>
+                            <option value="Arbitration">Arbitration</option>
+                            <option value="Follow-up Hearing">Follow-up Hearing</option>
+                            <option value="Final Hearing / Resolution">Final Hearing / Resolution</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select name="status" id="edit_status" required>
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                            <option value="Rescheduled">Rescheduled</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Hearing Phase</label>
+                        <select name="hearing_phase" id="edit_hearing_phase" required>
+                            <option value="First Hearing">First Hearing</option>
+                            <option value="Second Hearing">Second Hearing</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Collapsible Witness Information Section (Edit) -->
+                <div class="collapsible-section collapsed" id="witnessSectionEdit">
+                    <div class="collapsible-header" onclick="toggleWitnessSectionEdit()">
+                        <div class="collapsible-header-left">
+                            <i class="fas fa-user-friends"></i>
+                            <span>Witness Information</span>
+                        </div>
+                        <i class="fas fa-chevron-down collapsible-toggle"></i>
+                    </div>
+                    <div class="collapsible-content" id="witnessContentEdit">
+                        <div class="collapsible-body">
+                            <div class="form-grid">
+                                <input type="hidden" name="witness_id" id="edit_witness_id">
+                                <div class="form-group full-width">
+                                    <label>Witness Name</label>
+                                    <input type="text" name="witness_name" id="edit_witness_name" placeholder="Enter full name of witness">
+                                </div>
+                                <div class="form-group full-width">
+                                    <label>Witness Address</label>
+                                    <input type="text" name="witness_address" id="edit_witness_address" placeholder="Enter complete address">
+                                </div>
+                                <div class="form-group full-width">
+                                    <label>Witness Statement</label>
+                                    <textarea name="witness_statement" id="edit_witness_statement" rows="4" placeholder="Enter witness statement or affidavit content" style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-color); border-radius: 8px; font-size: 1rem; resize: vertical; min-height: 100px;"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">Update Schedule</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Schedule Modal -->
+    <div class="modal-overlay" id="viewScheduleModal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-calendar-check"></i> Hearing Details</h2>
+                <span class="close-modal" onclick="closeModal('viewScheduleModal')">&times;</span>
+            </div>
+            <div class="modal-body" style="padding: 2rem;">
+                <!-- Case Info Section -->
+                <div class="detail-section">
+                    <h3 class="section-title"><i class="fas fa-info-circle"></i> Case Information</h3>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Case Number:</span>
+                            <span class="detail-value" id="view_hs_case_number"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Complainant:</span>
+                            <span class="detail-value" id="view_hs_complainant"></span>
+                        </div>
+                        <div class="detail-item full-width">
+                            <span class="detail-label">Complainant Address:</span>
+                            <span class="detail-value" id="view_hs_complainant_address"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Offender:</span>
+                            <span class="detail-value" id="view_hs_offender"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Offender Address:</span>
+                            <span class="detail-value" id="view_hs_offender_address"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Complaint Type:</span>
+                            <span class="detail-value" id="view_hs_complaint_type"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Date Filed:</span>
+                            <span class="detail-value" id="view_hs_date_filed"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Case Status:</span>
+                            <span class="detail-value" id="view_hs_case_status"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hearing Info Section -->
+                <div class="detail-section">
+                    <h3 class="section-title"><i class="fas fa-calendar-alt"></i> Hearing Information</h3>
+                    <div class="hearing-table-wrapper">
+                        <table class="hearing-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Type</th>
+                                    <th>Phase</th>
+                                    <th>Lupon Member</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="hearing-details-body">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Witness Info Section -->
+                <div class="detail-section">
+                    <h3 class="section-title"><i class="fas fa-users"></i> Witness Information</h3>
+                    <div id="witness-info-container">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/hearing_schedule.js?v=6"></script>
+    <script src="../js/profile.js?v=1"></script>
+    <script>
+        function showLogoutModal() {
+            document.getElementById('logoutModal').style.display = 'flex';
+        }
+
+        function closeLogoutModal() {
+            document.getElementById('logoutModal').style.display = 'none';
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeLogoutModal();
+            }
+        });
+    </script>
+</body>
+</html>
+
+

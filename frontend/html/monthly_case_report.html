@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Case Report - Kaso-Solve</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <style>
+        .report-page {
+            padding: 0;
+        }
+        
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+        
+        .report-title-section h1 {
+            font-size: 1.8rem;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+        
+        .report-title-section p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+        
+        .report-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .btn-print {
+            background-color: #424242;
+            color: white;
+        }
+        
+        .btn-print:hover {
+            background-color: #2d2d2d;
+        }
+        
+        .btn-export {
+            background-color: #1565c0;
+            color: white;
+        }
+        
+        .btn-export:hover {
+            background-color: #0d47a1;
+        }
+        
+        .btn-back {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 25px;
+        }
+        
+        .btn-back:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        /* Summary Cards - Top Section */
+        .summary-cards-row {
+            display: flex;
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .summary-card {
+            flex: 1;
+            min-width: 220px;
+            max-width: 280px;
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .summary-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+        
+        .summary-card-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .summary-card-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.2;
+            margin-bottom: 0.5rem;
+        }
+        
+        .summary-card-sublabel {
+            font-size: 0.85rem;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        
+        /* Bar Chart Section */
+        .chart-section {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+        
+        .chart-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .chart-section-title {
+            font-size: 1.3rem;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+        
+        .chart-section-filter select {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--white);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .chart-section-filter select:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .chart-canvas-wrapper {
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            .report-header {
+                flex-direction: column;
+            }
+            
+            .report-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            
+            .btn-icon {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    </head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/logo.png" alt="Logo" class="sidebar-logo" onerror="this.src='https://via.placeholder.com/40x40/1b5e20/ffffff?text=KS'">
+                <h2>Kaso-Solve Records System</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html"><i class="fas fa-chart-line"></i> <span>Dashboard</span></a></li>
+                <li><a href="case_records.html"><i class="fas fa-folder-open"></i> <span>Case Records</span></a></li>
+                <li><a href="hearing_schedule.html"><i class="fas fa-calendar-alt"></i> <span>Hearing Schedule</span></a></li>
+                <li><a href="documents.html"><i class="fas fa-file-alt"></i> <span>Documents</span></a></li>
+                <li><a href="reports.html"><i class="fas fa-chart-pie"></i> <span>Reports</span></a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+                <li class="logout"><a href="../../backend/logout.php"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content report-page">
+            <div class="report-header">
+                <div class="report-title-section">
+                    <h1>Monthly Case Report</h1>
+                    <p>Summary of cases filed per month</p>
+                </div>
+                <div class="report-actions">
+                    <button class="btn-icon btn-print" onclick="printReport()">
+                        <i class="fas fa-print"></i> Print Report
+                    </button>
+                    <button class="btn-icon btn-export" onclick="exportPDF()">
+                        <i class="fas fa-download"></i> Export PDF
+                    </button>
+                    <a href="reports.html" class="btn-icon btn-back">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                </div>
+            </div>
+
+            <!-- Summary Cards Row -->
+            <div class="summary-cards-row">
+                <div class="summary-card">
+                    <div class="summary-card-label">Total Cases</div>
+                    <div class="summary-card-value" id="totalCases">19</div>
+                    <div class="summary-card-sublabel">All Months</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-card-label">Average per Month</div>
+                    <div class="summary-card-value" id="avgPerMonth">1.58</div>
+                    <div class="summary-card-sublabel">Cases</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-card-label">Highest Month</div>
+                    <div class="summary-card-value" id="highestMonth">4</div>
+                    <div class="summary-card-sublabel">March 2026</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-card-label">Lowest Month</div>
+                    <div class="summary-card-value" id="lowestMonth">0</div>
+                    <div class="summary-card-sublabel">May 2026</div>
+                </div>
+            </div>
+
+            <!-- Bar Chart Section -->
+            <section class="chart-section">
+                <div class="chart-section-header">
+                    <h2 class="chart-section-title">Cases per Month</h2>
+                    <div class="chart-section-filter">
+                        <select id="yearFilter" onchange="updateChart()">
+                            <option value="2026" selected>2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                            <option value="2021">2021</option>
+                            <option value="2020">2020</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-canvas-wrapper">
+                    <canvas id="monthlyBarChart"></canvas>
+                </div>
+            </section>
+        </main>
+    </div>
+
+         <script>
+        let monthlyBarChartInstance = null;
+        
+        // Data for each year - cases per month (Jan-Dec)
+        const yearlyData = {
+            '2026': [1, 2, 4, 3, 0, 1, 2, 2, 1, 1, 1, 1],
+            '2025': [2, 1, 3, 2, 1, 2, 1, 3, 2, 1, 2, 1],
+            '2024': [1, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 2],
+            '2023': [0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1],
+            '2022': [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1],
+            '2021': [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+            '2020': [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMonthlyBarChart();
+        });
+
+        function renderMonthlyBarChart() {
+            const ctx = document.getElementById('monthlyBarChart');
+            if (!ctx) return;
+
+            // Destroy existing chart if it exists
+            if (monthlyBarChartInstance) {
+                monthlyBarChartInstance.destroy();
+            }
+
+            const year = document.getElementById('yearFilter').value;
+            const data = yearlyData[year] || yearlyData['2026'];
+            const maxCases = Math.max(...data, 5);
+            const totalCases = data.reduce((a, b) => a + b, 0);
+            const avgPerMonth = (totalCases / 12).toFixed(2);
+
+            // Update summary cards
+            document.getElementById('totalCases').textContent = totalCases;
+            document.getElementById('avgPerMonth').textContent = avgPerMonth;
+            document.getElementById('highestMonth').textContent = maxCases;
+            document.getElementById('lowestMonth').textContent = Math.min(...data.filter(v => v > 0), 0);
+
+            monthlyBarChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Number of Cases',
+                        data: data,
+                        backgroundColor: '#cc0000',
+                        borderColor: '#b30000',
+                        borderWidth: 0,
+                        borderRadius: {
+                            topLeft: 6,
+                            topRight: 6,
+                            bottomLeft: 0,
+                            bottomRight: 0
+                        },
+                        barPercentage: 0.65,
+                        categoryPercentage: 0.8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleFont: {
+                                size: 13,
+                                family: "'Inter', sans-serif"
+                            },
+                            bodyFont: {
+                                size: 13,
+                                family: "'Inter', sans-serif"
+                            },
+                            padding: 12,
+                            cornerRadius: 8
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false,
+                                drawBorder: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 12,
+                                    family: "'Inter', sans-serif"
+                                },
+                                color: '#666'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: Math.max(5, maxCases + 1),
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                stepSize: 1,
+                                font: {
+                                    size: 12,
+                                    family: "'Inter', sans-serif"
+                                },
+                                color: '#666'
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+
+        function updateChart() {
+            renderMonthlyBarChart();
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        function exportPDF() {
+            const element = document.querySelector('.report-page');
+            const opt = {
+                margin:       0.5,
+                filename:     'monthly-case-report-' + document.getElementById('yearFilter').value + '.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { 
+                    scale: 2,
+                    useCORS: true,
+                    logging: false
+                },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documents - Kaso-Solve</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <style>
+        .case-details p { margin-bottom: 10px; font-size: 1.05rem; }
+        .case-details strong { display: inline-block; width: 180px; color: #444; }
+
+        /* Template Gallery Styles */
+        .template-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .template-card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .template-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(46, 125, 50, 0.15);
+        }
+
+        .template-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .template-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+
+        .template-description {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .template-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--primary-color);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/logo.png" alt="Logo" class="sidebar-logo">
+                <h2>Kaso-Solve Records System</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html"><i class="fas fa-chart-line"></i> <span>Dashboard</span></a></li>
+                <li><a href="case_records.html"><i class="fas fa-folder-open"></i> <span>Case Records</span></a></li>
+                <li><a href="hearing_schedule.html"><i class="fas fa-calendar-alt"></i> <span>Hearing Schedule</span></a></li>
+                <li class="active"><a href="documents.html"><i class="fas fa-file-alt"></i> <span>Documents</span></a></li>
+                <li><a href="reports.html"><i class="fas fa-chart-pie"></i> <span>Reports</span></a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+                <li class="logout"><a href="#" onclick="showLogoutModal(); return false;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+
+            <!-- Logout Confirmation Modal -->
+            <div id="logoutModal" class="modal-overlay" onclick="if(event.target === this) closeLogoutModal();">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 style="color: var(--text-main);">Confirm Logout</h2>
+                        <span class="close-modal" onclick="closeLogoutModal()">&times;</span>
+                    </div>
+                    <div style="text-align: center; padding: 1rem 0;">
+                        <div style="font-size: 4rem; color: var(--primary-color); margin-bottom: 1rem;">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </div>
+                        <h3 style="margin-bottom: 1rem; color: var(--text-main);">Are you sure you want to logout?</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 2rem;">You will need to sign in again to access your account.</p>
+                        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                            <button onclick="closeLogoutModal()" style="padding: 0.8rem 2rem; border: 1px solid var(--border-color); border-radius: 8px; background: white; color: var(--text-main); cursor: pointer; font-weight: 600;">Cancel</button>
+                            <a href="../../backend/logout.php" style="padding: 0.8rem 2rem; border: none; border-radius: 8px; background: var(--primary-color); color: white; cursor: pointer; font-weight: 600; text-decoration: none;">Yes, Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <h1>Kaso-Solve Records System</h1>
+                <div class="user-profile" onclick="window.location.href='settings.html'">
+                    <div class="avatar" id="user-avatar">U</div>
+                </div>
+            </header>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <div style="flex: 1; max-width: 400px;">
+                    <input type="text" id="searchInput" class="search-bar" placeholder="Search by Document Name or Case Number...">
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button class="btn-add" onclick="openModal('addDocumentModal')">
+                        <i class="fas fa-plus"></i> Add Document
+                    </button>
+                </div>
+            </div>
+
+            <section class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Document Name</th>
+                            <th>Case Number</th>
+                            <th>Date Generated</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="documentsTableBody">
+                        <tr><td colspan="5" style="text-align: center;">Loading documents...</td></tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <!-- View Document Modal -->
+    <div class="modal-overlay" id="viewDocumentModal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-eye"></i> View Document</h2>
+                <span class="close-modal" onclick="closeModal('viewDocumentModal')">&times;</span>
+            </div>
+            <div class="modal-body" style="padding: 2rem;">
+            </div>
+            <div style="padding: 0 2rem 2rem; text-align: right;">
+                <button class="btn-submit" onclick="closeModal('viewDocumentModal')" style="width: auto; padding: 0.8rem 2rem;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Document Modal -->
+    <div class="modal-overlay" id="addDocumentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Document</h2>
+                <span class="close-modal" onclick="closeModal('addDocumentModal')">&times;</span>
+            </div>
+            <form id="addDocumentForm" enctype="multipart/form-data">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>Document Title</label>
+                        <input type="text" name="document_title" id="document_title" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>File Upload (PDF/Image)</label>
+                        <input type="file" name="document_file" id="document_file" accept=".pdf,.jpg,.jpeg,.png" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Case Reference</label>
+                        <input type="text" name="case_reference" id="case_reference" placeholder="Enter case number (e.g., 2026-001)" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Status</label>
+                        <select name="status" id="status" required>
+                            <option value="Pending Approval">Pending Approval</option>
+                            <option value="For Revision">For Revision</option>
+                            <option value="Finalized">Finalized</option>
+                            <option value="Rejected">Rejected</option>
+                            <option value="Voided">Voided</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">Upload Document</button>
+            </form>
+        </div>
+    </div>
+
+     <!-- Edit Document Modal -->
+    <div class="modal-overlay" id="editDocumentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-pen"></i> Edit Document</h2>
+                <span class="close-modal" onclick="closeModal('editDocumentModal')">&times;</span>
+            </div>
+            <form id="editDocumentForm">
+                <input type="hidden" id="edit_document_id" name="id">
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>Document Title</label>
+                        <input type="text" id="edit_document_title" name="document_title" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Case Reference</label>
+                        <input type="text" id="edit_case_reference" name="case_reference" placeholder="Enter case number (e.g., 2026-001)" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Status</label>
+                        <select id="edit_status" name="status" required>
+                            <option value="Pending Approval">Pending Approval</option>
+                            <option value="For Revision">For Revision</option>
+                            <option value="Finalized">Finalized</option>
+                            <option value="Rejected">Rejected</option>
+                            <option value="Voided">Voided</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">Update Document</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Templates Modal -->
+    <div class="modal-overlay" id="templatesModal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h2><i class="fas fa-file-alt"></i> Document Templates</h2>
+                <span class="close-modal" onclick="closeModal('templatesModal')">&times;</span>
+            </div>
+            <div class="modal-body" style="padding: 2rem;">
+                <div class="template-gallery" id="templateGallery">
+                    <!-- Template cards will be dynamically generated -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/documents.js?v=2"></script>
+    <script src="../js/profile.js?v=1"></script>
+    <script src="../js/auth.js?v=1"></script>
+    <script>
+        function showLogoutModal() {
+            document.getElementById('logoutModal').style.display = 'flex';
+        }
+
+        function closeLogoutModal() {
+            document.getElementById('logoutModal').style.display = 'none';
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeLogoutModal();
+            }
+        });
+    </script>
+</body>
+</html>

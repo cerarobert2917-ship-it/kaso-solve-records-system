@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settled Cases Report - Kaso-Solve</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .report-page {
+            padding: 0;
+        }
+        
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+        
+        .report-title-section h1 {
+            font-size: 1.8rem;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+        
+        .report-title-section p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+        
+        .report-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .btn-print {
+            background-color: #1e5631;
+            color: white;
+        }
+        
+        .btn-print:hover {
+            background-color: #163e23;
+        }
+        
+        .btn-export {
+            background-color: #1e5631;
+            color: white;
+        }
+        
+        .btn-export:hover {
+            background-color: #163e23;
+        }
+        
+        .btn-back {
+            background-color: #1e5631;
+            color: white;
+            border-radius: 25px;
+        }
+        
+        .btn-back:hover {
+            background-color: #163e23;
+        }
+        
+        /* Summary Cards Grid - 4 columns responsive */
+        .summary-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        @media (max-width: 1200px) {
+            .summary-cards-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .summary-cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .summary-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .summary-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+        
+        .summary-card-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .summary-card-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.2;
+            margin-bottom: 0.5rem;
+        }
+        
+        .summary-card-sublabel {
+            font-size: 0.85rem;
+            color: #1e5631;
+            font-weight: 600;
+        }
+        
+        /* Chart Section */
+        .chart-section {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+        
+        .chart-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .chart-section-title {
+            font-size: 1.3rem;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+        
+        .chart-canvas-wrapper {
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+        
+        /* Data Table Section */
+        .data-table-section {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .data-table-section-header {
+            margin-bottom: 1rem;
+        }
+        
+        .data-table-section-title {
+            font-size: 1.3rem;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+        
+        .breakdown-table-wrapper {
+            overflow-x: auto;
+        }
+        
+        .breakdown-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .breakdown-table th {
+            background-color: #f5f5f5;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .breakdown-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+            color: #666;
+        }
+        
+        .breakdown-table tr:hover {
+            background-color: #fafafa;
+        }
+        
+        .breakdown-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-settled {
+            background-color: #e8f5e9;
+            color: #1e5631;
+        }
+        
+        @media (max-width: 768px) {
+            .report-header {
+                flex-direction: column;
+            }
+            
+            .report-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            
+            .btn-icon {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/logo.png" alt="Logo" class="sidebar-logo" onerror="this.src='https://via.placeholder.com/40x40/1b5e20/ffffff?text=KS'">
+                <h2>Kaso-Solve Records System</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html"><i class="fas fa-chart-line"></i> <span>Dashboard</span></a></li>
+                <li><a href="case_records.html"><i class="fas fa-folder-open"></i> <span>Case Records</span></a></li>
+                <li><a href="hearing_schedule.html"><i class="fas fa-calendar-alt"></i> <span>Hearing Schedule</span></a></li>
+                <li><a href="documents.html"><i class="fas fa-file-alt"></i> <span>Documents</span></a></li>
+                <li><a href="reports.html"><i class="fas fa-chart-pie"></i> <span>Reports</span></a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+                <li class="logout"><a href="../../backend/logout.php"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content report-page">
+            <div class="report-header">
+                <div class="report-title-section">
+                    <h1>Settled Cases Report</h1>
+                    <p>Comprehensive breakdown of resolved cases</p>
+                </div>
+                <div class="report-actions">
+                    <button class="btn-icon btn-print" onclick="printReport()">
+                        <i class="fas fa-print"></i> Print Report
+                    </button>
+                    <button class="btn-icon btn-export" onclick="exportPDF()">
+                        <i class="fas fa-download"></i> Export PDF
+                    </button>
+                    <a href="reports.html" class="btn-icon btn-back">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                </div>
+            </div>
+
+            <!-- Summary Cards Grid -->
+            <div class="summary-cards-grid">
+                <div class="summary-card">
+                    <div class="summary-card-label">Total Settled Cases</div>
+                    <div class="summary-card-value" id="totalSettled">19</div>
+                    <div class="summary-card-sublabel">All Months</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-card-label">Average per Month</div>
+                    <div class="summary-card-value" id="avgPerMonth">1.58</div>
+                    <div class="summary-card-sublabel">Cases</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-card-label">Highest Month</div>
+                    <div class="summary-card-value" id="highestMonth">4</div>
+                    <div class="summary-card-sublabel">March 2026</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-card-label">Lowest Month</div>
+                    <div class="summary-card-value" id="lowestMonth">0</div>
+                    <div class="summary-card-sublabel">May 2026</div>
+                </div>
+            </div>
+
+             <!-- Bar Chart Section -->
+            <section class="chart-section">
+                <div class="chart-section-header">
+                    <h2 class="chart-section-title">Settled Cases Distribution</h2>
+                </div>
+                <div class="chart-canvas-wrapper">
+                    <canvas id="settledBarChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Data Table Section -->
+            <section class="data-table-section">
+                <div class="data-table-section-header">
+                    <h2 class="data-table-section-title">Monthly Breakdown</h2>
+                </div>
+                <div class="breakdown-table-wrapper">
+                    <table class="breakdown-table">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Settled Cases</th>
+                                <th>Status</th>
+                                <th>Percentage</th>
+                            </tr>
+                        </thead>
+                        <tbody id="breakdownTableBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        let settledBarChartInstance = null;
+        
+        // Dataset: Jan-Dec
+        const monthlyData = [1, 2, 4, 3, 0, 1, 2, 2, 1, 1, 1, 1];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const monthLabels = ['Jan 2026', 'Feb 2026', 'Mar 2026', 'Apr 2026', 'May 2026', 'Jun 2026', 
+                             'Jul 2026', 'Aug 2026', 'Sep 2026', 'Oct 2026', 'Nov 2026', 'Dec 2026'];
+        const totalCases = monthlyData.reduce((a, b) => a + b, 0);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSettledBarChart();
+            populateBreakdownTable();
+        });
+
+        function renderSettledBarChart() {
+            const ctx = document.getElementById('settledBarChart');
+            if (!ctx) return;
+
+            if (settledBarChartInstance) {
+                settledBarChartInstance.destroy();
+            }
+
+            settledBarChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'Settled Cases',
+                        data: monthlyData,
+                        backgroundColor: '#ef4444',
+                        borderColor: '#dc2626',
+                        borderWidth: 0,
+                        borderRadius: {
+                            topLeft: 6,
+                            topRight: 6,
+                            bottomLeft: 0,
+                            bottomRight: 0
+                        },
+                        barPercentage: 0.65,
+                        categoryPercentage: 0.8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleFont: {
+                                size: 13,
+                                family: "'Inter', sans-serif"
+                            },
+                            bodyFont: {
+                                size: 13,
+                                family: "'Inter', sans-serif"
+                            },
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Cases: ' + context.parsed.y;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false,
+                                drawBorder: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 12,
+                                    family: "'Inter', sans-serif"
+                                },
+                                color: '#666'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 5,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                stepSize: 1,
+                                font: {
+                                    size: 12,
+                                    family: "'Inter', sans-serif"
+                                },
+                                color: '#666'
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+
+        function populateBreakdownTable() {
+            const tbody = document.getElementById('breakdownTableBody');
+            if (!tbody) return;
+
+            let rows = '';
+            months.forEach((month, index) => {
+                const cases = monthlyData[index];
+                const percentage = totalCases > 0 ? ((cases / totalCases) * 100).toFixed(1) : '0.0';
+                const status = cases > 0 ? 'On Track' : 'No Cases';
+                const statusClass = cases > 0 ? 'status-settled' : '';
+                
+                rows += `
+                    <tr>
+                        <td><strong>${monthLabels[index]}</strong></td>
+                        <td><strong>${cases}</strong></td>
+                        <td><span class="status-badge ${statusClass}">${status}</span></td>
+                        <td>${percentage}%</td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = rows;
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        function exportPDF() {
+            const element = document.querySelector('.report-page');
+            const opt = {
+                margin:       0.5,
+                filename:     'settled-cases-report.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { 
+                    scale: 2,
+                    useCORS: true,
+                    logging: false
+                },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+Port 3000 is in use, trying another one...
+
+  [32m[1mVITE[22m v5.4.21[39m  [2mready in [0m[1m1520[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m3001[22m/kaso-solve/frontend/[39m
+  [32m➜[39m  [1mNetwork[22m: [36mhttp://192.168.254.109:[1m3001[22m/kaso-solve/frontend/[39m
+[2m11:30:37 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m11:32:40 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mcase_records.html[22m
+[2m11:32:40 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mdashboard.html[22m
+[2m11:33:03 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mreports.html[22m
+[2m11:33:03 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msettings.html[22m
+[2m11:33:03 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2msignup.html[22m
+[2m11:33:11 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mlogin.html[22m
+[2m11:33:18 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mdocuments.html[22m
+[2m11:33:18 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mhearing_schedule.html[22m
+[2m11:34:00 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m11:36:04 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mindex.html[22m
+[2m11:42:30 PM[22m [36m[1m[vite][22m[39m [32mpage reload [39m[2mindex.html[22m

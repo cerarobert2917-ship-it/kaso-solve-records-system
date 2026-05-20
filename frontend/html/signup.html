@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Kaso-Solve Records System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body>
+    <div class="split-layout">
+        <!-- Left Panel with Image and Overlay -->
+        <div class="left-panel">
+            <div class="overlay-content">
+                <img src="../assets/logo.png" alt="Kaso-Solve Logo" class="logo">
+                <h1>Kaso - Solve Records System</h1>
+                <p>Digital case management and tracking</p>
+            </div>
+        </div>
+
+        <!-- Right Panel with Form -->
+        <div class="right-panel">
+            <div class="form-card">
+                <h2>Create an Account</h2>
+                <p class="subtitle">Register to access the records system.</p>
+                
+                <div id="error-message" class="error-message"></div>
+
+                <form action="../../backend/register_process.php" method="POST" id="signupForm">
+                    <div class="form-group">
+                        <label for="username">Admin Name</label>
+                        <input type="text" id="username" name="username" placeholder="Choose an admin name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" placeholder="Create a password" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirm_password">Confirm Password</label>
+                        <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm your password" required>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Sign Up</button>
+                </form>
+
+                <p class="switch-form">Already have an account? <a href="login.html">Sign in</a></p>
+            </div>
+        </div>
+    </div>
+    <script src="../js/auth.js"></script>
+</body>
+</html>

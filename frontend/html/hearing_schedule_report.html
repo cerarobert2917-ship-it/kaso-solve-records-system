@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hearing Schedule Report - Kaso-Solve</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .report-page {
+            padding: 0;
+        }
+        
+        .report-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+        
+        .report-title-section h1 {
+            font-size: 1.8rem;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+        
+        .report-title-section p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+        
+        .report-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+        
+        .btn-print {
+            background-color: #424242;
+            color: white;
+        }
+        
+        .btn-print:hover {
+            background-color: #2d2d2d;
+        }
+        
+        .btn-export {
+            background-color: #424242;
+            color: white;
+        }
+        
+        .btn-export:hover {
+            background-color: #2d2d2d;
+        }
+        
+        .btn-back {
+            background-color: #1e5631;
+            color: white;
+            border-radius: 25px;
+        }
+        
+        .btn-back:hover {
+            background-color: #163e23;
+        }
+        
+        /* Summary Cards Horizontal Layout */
+        .summary-cards-row {
+            display: flex;
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .summary-card {
+            flex: 1;
+            min-width: 200px;
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .summary-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+        
+        .summary-card-title {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        .summary-card-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.2;
+            margin-bottom: 0.5rem;
+        }
+        
+        .summary-card-sublabel {
+            font-size: 0.85rem;
+            color: #1e5631;
+            font-weight: 600;
+        }
+        
+        /* Chart Section */
+        .chart-section {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+        
+        .chart-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .chart-section-title {
+            font-size: 1.3rem;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+        
+        .chart-canvas-wrapper {
+            position: relative;
+            height: 350px;
+            width: 100%;
+        }
+        
+        /* Data Table Section */
+        .table-section {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        
+        .table-section-header {
+            margin-bottom: 1rem;
+        }
+        
+        .table-section-title {
+            font-size: 1.3rem;
+            color: var(--text-main);
+            font-weight: 700;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .data-table thead {
+            background-color: #f8f9fa;
+        }
+        
+        .data-table th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+            color: #666;
+        }
+        
+        .data-table tbody tr {
+            background-color: var(--white);
+        }
+        
+        .data-table tbody tr:hover {
+            background-color: #fafafa;
+        }
+        
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        /* Status Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 0.4rem 0.9rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+        
+        .status-pending {
+            background-color: #ffebcc;
+            color: #e65100;
+        }
+        
+        .status-upcoming {
+            background-color: #e3f2fd;
+            color: #1565c0;
+        }
+        
+        .status-scheduled {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .status-completed {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        /* Action Icon */
+        .action-view {
+            color: #1e5631;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        
+        .action-view:hover {
+            color: #163e23;
+        }
+        
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .pagination button {
+            padding: 0.5rem 1rem;
+            border: 1px solid #d0d0d0;
+            background: var(--white);
+            color: #666;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .pagination button:hover:not(.active) {
+            border-color: #1e5631;
+            color: #1e5631;
+        }
+        
+        .pagination button.active {
+            background-color: #1e5631;
+            color: white;
+            border-color: #1e5631;
+        }
+        
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        @media (max-width: 768px) {
+            .report-header {
+                flex-direction: column;
+            }
+            
+            .report-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+            
+            .btn-icon {
+                flex: 1;
+                justify-content: center;
+            }
+            
+            .summary-cards-row {
+                flex-direction: column;
+            }
+            
+            .data-table {
+                font-size: 0.85rem;
+            }
+            
+            .data-table th,
+            .data-table td {
+                padding: 0.7rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/logo.png" alt="Logo" class="sidebar-logo" onerror="this.src='https://via.placeholder.com/40x40/1b5e20/ffffff?text=KS'">
+                <h2>Kaso-Solve Records System</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html"><i class="fas fa-chart-line"></i> <span>Dashboard</span></a></li>
+                <li><a href="case_records.html"><i class="fas fa-folder-open"></i> <span>Case Records</span></a></li>
+                <li><a href="hearing_schedule.html"><i class="fas fa-calendar-alt"></i> <span>Hearing Schedule</span></a></li>
+                <li><a href="documents.html"><i class="fas fa-file-alt"></i> <span>Documents</span></a></li>
+                <li><a href="reports.html"><i class="fas fa-chart-pie"></i> <span>Reports</span></a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+                <li class="logout"><a href="../../backend/logout.php"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content report-page">
+            <div class="report-header">
+                <div class="report-title-section">
+                    <h1>Hearing Schedule Report</h1>
+                    <p>Summary of upcoming hearing schedules.</p>
+                </div>
+                <div class="report-actions">
+                    <button class="btn-icon btn-print" onclick="printReport()">
+                        <i class="fas fa-print"></i> Print Report
+                    </button>
+                    <button class="btn-icon btn-export" onclick="exportPDF()">
+                        <i class="fas fa-download"></i> Export PDF
+                    </button>
+                    <a href="reports.html" class="btn-icon btn-back">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                </div>
+            </div>
+
+            <!-- Summary Cards Row -->
+            <div class="summary-cards-row">
+                <div class="summary-card">
+                    <div class="summary-card-title">Total Scheduled</div>
+                    <div class="summary-card-value" id="totalScheduled">8</div>
+                    <div class="summary-card-sublabel">Hearings</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-card-title">Upcoming</div>
+                    <div class="summary-card-value" id="upcomingHearings">2</div>
+                    <div class="summary-card-sublabel">Hearings</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-card-title">Completed</div>
+                    <div class="summary-card-value" id="completedHearings">6</div>
+                    <div class="summary-card-sublabel">Hearings</div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-card-title">Date Range</div>
+                    <div class="summary-card-value" id="dateRange">All Time</div>
+                    <div class="summary-card-sublabel">All Records</div>
+                </div>
+            </div>
+
+            <!-- Chart Section -->
+            <section class="chart-section">
+                <div class="chart-section-header">
+                    <h2 class="chart-section-title">Hearings per Month</h2>
+                </div>
+                <div class="chart-canvas-wrapper">
+                    <canvas id="hearingScheduleChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Data Table Section -->
+            <section class="table-section">
+                <div class="table-section-header">
+                    <h2 class="table-section-title">Hearing Schedule Details</h2>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Case Number</th>
+                                <th>Complainant</th>
+                                <th>Offender</th>
+                                <th>Hearing Date</th>
+                                <th>Hearing Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hearingTableBody">
+                            <!-- Populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                <!-- Pagination -->
+                <div class="pagination">
+                    <button disabled>&laquo;</button>
+                    <button class="active">1</button>
+                    <button>&raquo;</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            renderHearingChart();
+            populateHearingTable();
+        });
+
+        function renderHearingChart() {
+            const ctx = document.getElementById('hearingScheduleChart');
+            if (!ctx) return;
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Scheduled Hearings',
+                        data: [3, 2, 5, 4, 1, 3, 2, 4, 3, 2, 3, 2],
+                        backgroundColor: '#2e7d32',
+                        borderColor: '#1b5e20',
+                        borderWidth: 0,
+                        borderRadius: {
+                            topLeft: 6,
+                            topRight: 6,
+                            bottomLeft: 0,
+                            bottomRight: 0
+                        },
+                        barPercentage: 0.65,
+                        categoryPercentage: 0.8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleFont: {
+                                size: 13,
+                                family: "'Inter', sans-serif"
+                            },
+                            bodyFont: {
+                                size: 13,
+                                family: "'Inter', sans-serif"
+                            },
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Hearings: ' + context.parsed.y;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false,
+                                drawBorder: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 12,
+                                    family: "'Inter', sans-serif"
+                                },
+                                color: '#666'
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            max: 6,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)',
+                                drawBorder: false
+                            },
+                            ticks: {
+                                stepSize: 1,
+                                font: {
+                                    size: 12,
+                                    family: "'Inter', sans-serif"
+                                },
+                                color: '#666'
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+
+        function populateHearingTable() {
+            const tbody = document.getElementById('hearingTableBody');
+            if (!tbody) return;
+
+            const hearings = [
+                { caseNo: 'CASE-2026-001', complainant: 'Juan Dela Cruz', offender: 'Pedro Santos', date: '2026-05-10', time: '09:00 AM', status: 'Upcoming' },
+                { caseNo: 'CASE-2026-003', complainant: 'Maria Garcia', offender: 'Jose Rizal', date: '2026-05-08', time: '10:30 AM', status: 'Upcoming' },
+                { caseNo: 'CASE-2026-005', complainant: 'Anna Reyes', offender: 'Carlos Mendoza', date: '2026-04-25', time: '02:00 PM', status: 'Completed' },
+                { caseNo: 'CASE-2026-007', complainant: 'Luis Manalo', offender: 'Ricardo Cruz', date: '2026-04-20', time: '09:00 AM', status: 'Completed' },
+                { caseNo: 'CASE-2026-009', complainant: 'Elena Santos', offender: 'Miguel Ramos', date: '2026-04-15', time: '01:30 PM', status: 'Scheduled' },
+                { caseNo: 'CASE-2026-012', complainant: 'Roberto Diaz', offender: 'Antonio Perez', date: '2026-04-10', time: '11:00 AM', status: 'Completed' },
+                { caseNo: 'CASE-2026-015', complainant: 'Sofia Cruz', offender: 'Benjamin Roque', date: '2026-04-05', time: '03:00 PM', status: 'Scheduled' },
+                { caseNo: 'CASE-2026-018', complainant: 'Gabriel Lim', offender: 'Christian Ong', date: '2026-03-28', time: '10:00 AM', status: 'Completed' }
+            ];
+
+            let rows = '';
+            hearings.forEach(hearing => {
+                const statusClass = hearing.status === 'Upcoming' ? 'status-upcoming' : 
+                                   hearing.status === 'Scheduled' ? 'status-scheduled' : 'status-completed';
+                rows += `
+                    <tr>
+                        <td><strong>${hearing.caseNo}</strong></td>
+                        <td>${hearing.complainant}</td>
+                        <td>${hearing.offender}</td>
+                        <td>${hearing.date}</td>
+                        <td>${hearing.time}</td>
+                        <td><span class="status-badge ${statusClass}">${hearing.status}</span></td>
+                        <td><i class="fas fa-eye action-view" title="View Hearing Details"></i></td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML = rows;
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        function exportPDF() {
+            const element = document.querySelector('.report-page');
+            const opt = {
+                margin:       0.5,
+                filename:     'hearing-schedule-report.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { 
+                    scale: 2,
+                    useCORS: true,
+                    logging: false
+                },
+                jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>

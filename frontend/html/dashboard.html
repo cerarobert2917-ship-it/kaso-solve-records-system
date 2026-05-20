@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Kaso-Solve</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/logo.png" alt="Logo" class="sidebar-logo" onerror="this.src='https://via.placeholder.com/40x40/1b5e20/ffffff?text=KS'">
+                <h2>Kaso-Solve Records System</h2>
+            </div>
+            <ul class="nav-links">
+                <li class="active"><a href="dashboard.html"><i class="fas fa-chart-line"></i> <span>Dashboard</span></a></li>
+                <li><a href="case_records.html"><i class="fas fa-folder-open"></i> <span>Case Records</span></a></li>
+                <li><a href="hearing_schedule.html"><i class="fas fa-calendar-alt"></i> <span>Hearing Schedule</span></a></li>
+                <li><a href="documents.html"><i class="fas fa-file-alt"></i> <span>Documents</span></a></li>
+                <li><a href="reports.html"><i class="fas fa-chart-pie"></i> <span>Reports</span></a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+                <li class="logout"><a href="#" onclick="showLogoutModal(); return false;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+
+            <!-- Logout Confirmation Modal -->
+            <div id="logoutModal" class="modal-overlay" onclick="if(event.target === this) closeLogoutModal();">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 style="color: var(--text-main);">Confirm Logout</h2>
+                        <span class="close-modal" onclick="closeLogoutModal()">&times;</span>
+                    </div>
+                    <div style="text-align: center; padding: 1rem 0;">
+                        <div style="font-size: 4rem; color: var(--primary-color); margin-bottom: 1rem;">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </div>
+                        <h3 style="margin-bottom: 1rem; color: var(--text-main);">Are you sure you want to logout?</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 2rem;">You will need to sign in again to access your account.</p>
+                        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                            <button onclick="closeLogoutModal()" style="padding: 0.8rem 2rem; border: 1px solid var(--border-color); border-radius: 8px; background: white; color: var(--text-main); cursor: pointer; font-weight: 600;">Cancel</button>
+                            <a href="../../backend/logout.php" style="padding: 0.8rem 2rem; border: none; border-radius: 8px; background: var(--primary-color); color: white; cursor: pointer; font-weight: 600; text-decoration: none;">Yes, Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <h1>Kaso-Solve Records System</h1>
+                <div class="user-profile" onclick="window.location.href='settings.html'">
+                    <div class="avatar" id="user-avatar">U</div>
+                </div>
+            </header>
+
+            <section class="metrics-grid">
+                <div class="metric-card total-cases">
+                    <div class="icon-container"><i class="fas fa-folder"></i></div>
+                    <div class="metric-info">
+                        <h3>Total Cases</h3>
+                        <p class="value" id="val-total">0</p>
+                    </div>
+                </div>
+                <div class="metric-card pending">
+                    <div class="icon-container"><i class="fas fa-folder-open"></i> <i class="fas fa-clock" style="position: absolute; font-size: 0.8rem; margin-left: 15px; margin-top: 15px;"></i></div>
+                    <div class="metric-info">
+                        <h3>Pending Cases</h3>
+                        <p class="value" id="val-pending">0</p>
+                    </div>
+                </div>
+                <div class="metric-card settled">
+                    <div class="icon-container"><i class="fas fa-handshake"></i></div>
+                    <div class="metric-info">
+                        <h3>Settled Cases</h3>
+                        <p class="value" id="val-settled">0</p>
+                    </div>
+                </div>
+                <div class="metric-card upcoming">
+                    <div class="icon-container"><i class="fas fa-calendar-alt"></i> <i class="fas fa-arrow-right" style="position: absolute; font-size: 0.8rem; margin-left: 20px; margin-top: 10px;"></i></div>
+                    <div class="metric-info">
+                        <h3>Upcoming Hearings</h3>
+                        <p class="value" id="val-upcoming">0</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="charts-container">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Cases</h3>
+                        <select id="chartPeriod" class="dropdown" onchange="updateBarChart()">
+                            <option value="yearly">Yearly</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="weekly">Weekly</option>
+                        </select>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Case Status Distribution</h3>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <script>
+                // Bar Chart
+                const barCtx = document.getElementById('barChart').getContext('2d');
+                window.barChart = new Chart(barCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                        datasets: [{
+                            label: 'Number of Cases',
+                            data: [3, 5, 2, 4, 6, 3, 5, 4, 2, 3, 4, 2],
+                            backgroundColor: 'rgba(46, 125, 50, 0.7)',
+                            borderColor: 'rgba(46, 125, 50, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 2
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Pie Chart
+                const pieCtx = document.getElementById('pieChart').getContext('2d');
+                window.pieChart = new Chart(pieCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Settled', 'Pending', 'Unsettled'],
+                        datasets: [{
+                            data: [16, 4, 5],
+                            backgroundColor: [
+                                'rgba(76, 175, 80, 0.8)',
+                                'rgba(255, 152, 0, 0.8)', 
+                                'rgba(33, 150, 243, 0.8)'
+                            ],
+                            borderColor: [
+                                'rgba(76, 175, 80, 1)',
+                                'rgba(255, 152, 0, 1)',
+                                'rgba(33, 150, 243, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+
+                function updateBarChart() {
+                    const period = document.getElementById('chartPeriod').value;
+                    let labels, data;
+                    
+                    if (period === 'yearly') {
+                        labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                        data = [3, 5, 2, 4, 6, 3, 5, 4, 2, 3, 4, 2];
+                    } else if (period === 'monthly') {
+                        labels = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
+                        data = [8, 6, 4, 7];
+                    } else {
+                        labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                        data = [2, 3, 1, 4, 2, 1, 3];
+                    }
+                    
+                    barChart.data.labels = labels;
+                    barChart.data.datasets[0].data = data;
+                    barChart.update();
+                }
+
+                function showLogoutModal() {
+                    document.getElementById('logoutModal').style.display = 'flex';
+                }
+
+                function closeLogoutModal() {
+                    document.getElementById('logoutModal').style.display = 'none';
+                }
+
+                // Close modal on Escape key
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        closeLogoutModal();
+                    }
+                });
+            </script>
+        </main>
+    </div>
+
+    <script src="../js/dashboard.js?v=3"></script>
+    <script src="../js/profile.js"></script>
+</body>
+</html>

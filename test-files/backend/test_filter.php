@@ -1,0 +1,1 @@
+[['error'], ['Unauthorized'], ['$stmt = $pdo->prepare("SELECT COUNT(*) as total FROM cases WHERE status = ? AND date_filed BETWEEN ? AND ?"); $stmt->execute(["Settled", "2026-05-01", "2026-05-07"]); $row = $stmt->fetch(); echo json_encode(["total_settled_in_may" => $row["total"]]);']]

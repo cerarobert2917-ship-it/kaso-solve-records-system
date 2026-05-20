@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - Kaso-Solve</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <style>
+        .case-details p { margin-bottom: 10px; font-size: 1.05rem; }
+        .case-details strong { display: inline-block; width: 180px; color: #444; }
+        .report-table { margin-top: 2rem; }
+        .filter-section { background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 2rem; }
+        .filter-section h2 { margin-top: 0; }
+        .filter-group { display: flex; gap: 1rem; align-items: end; margin-bottom: 1rem; }
+        .filter-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+        .filter-group input { width: 150px; padding: 0.8rem; border: 1px solid var(--border-color); border-radius: 8px; }
+        .filter-group button { padding: 0.8rem 1.5rem; background-color: var(--primary-color); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .print-button { background: #607d8b; margin-left: 1rem; }
+
+        /* Report Header with Dropdown (replaces static title) */
+        .report-header {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .report-type-select {
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            background: white;
+            cursor: pointer;
+            min-width: 300px;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .report-type-select:hover {
+            border-color: var(--primary-color);
+        }
+
+        .report-type-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="../assets/logo.png" alt="Logo" class="sidebar-logo">
+                <h2>Kaso-Solve Records System</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html"><i class="fas fa-chart-line"></i> <span>Dashboard</span></a></li>
+                <li><a href="case_records.html"><i class="fas fa-folder-open"></i> <span>Case Records</span></a></li>
+                <li><a href="hearing_schedule.html"><i class="fas fa-calendar-alt"></i> <span>Hearing Schedule</span></a></li>
+                <li><a href="documents.html"><i class="fas fa-file-alt"></i> <span>Documents</span></a></li>
+                <li class="active"><a href="reports.html"><i class="fas fa-chart-pie"></i> <span>Reports</span></a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> <span>Settings</span></a></li>
+                <li class="logout"><a href="#" onclick="showLogoutModal(); return false;"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+            </ul>
+
+            <!-- Logout Confirmation Modal -->
+            <div id="logoutModal" class="modal-overlay" onclick="if(event.target === this) closeLogoutModal();">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 style="color: var(--text-main);">Confirm Logout</h2>
+                        <span class="close-modal" onclick="closeLogoutModal()">&times;</span>
+                    </div>
+                    <div style="text-align: center; padding: 1rem 0;">
+                        <div style="font-size: 4rem; color: var(--primary-color); margin-bottom: 1rem;">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </div>
+                        <h3 style="margin-bottom: 1rem; color: var(--text-main);">Are you sure you want to logout?</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 2rem;">You will need to sign in again to access your account.</p>
+                        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                            <button onclick="closeLogoutModal()" style="padding: 0.8rem 2rem; border: 1px solid var(--border-color); border-radius: 8px; background: white; color: var(--text-main); cursor: pointer; font-weight: 600;">Cancel</button>
+                            <a href="../../backend/logout.php" style="padding: 0.8rem 2rem; border: none; border-radius: 8px; background: var(--primary-color); color: white; cursor: pointer; font-weight: 600; text-decoration: none;">Yes, Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <h1>Kaso-Solve Records System</h1>
+                <div class="user-profile" onclick="window.location.href='settings.html'">
+                    <div class="avatar" id="user-avatar">U</div>
+                </div>
+            </header>
+
+            <!-- Summary Cards with Logos -->
+            <div class="metrics-grid">
+                <div class="metric-card total-cases">
+                    <div class="icon-container"><i class="fas fa-chart-bar"></i></div>
+                    <div class="metric-info">
+                        <h3><a href="monthly_case_report.html" style="color: inherit; text-decoration: none;">Monthly Case Report</a></h3>
+                        <p class="value" id="monthlyCaseReport">19</p>
+                    </div>
+                </div>
+                <div class="metric-card settled">
+                    <div class="icon-container"><i class="fas fa-handshake"></i></div>
+                    <div class="metric-info">
+                        <h3><a href="settled_cases_report.html" style="color: inherit; text-decoration: none;">Settled Cases Report</a></h3>
+                        <p class="value" id="settledCasesReport">19</p>
+                    </div>
+                </div>
+                <div class="metric-card pending">
+                    <div class="icon-container"><i class="fas fa-clock"></i></div>
+                    <div class="metric-info">
+                        <h3><a href="unsettled_cases_report.html" style="color: inherit; text-decoration: none;">Unsettled Cases Report</a></h3>
+                        <p class="value" id="unsettledCasesReport">8</p>
+                    </div>
+                </div>
+                <div class="metric-card upcoming">
+                    <div class="icon-container"><i class="fas fa-calendar-alt"></i></div>
+                    <div class="metric-info">
+                        <h3><a href="hearing_schedule_report.html" style="color: inherit; text-decoration: none;">Hearing Schedule Report</a></h3>
+                        <p class="value" id="hearingScheduleReport">8</p>
+                    </div>
+                </div>
+            </div>
+
+            
+
+            <!-- Filter Section -->
+            <section class="filter-section">
+                <div class="filter-group" style="margin-bottom: 1rem;">
+                    <div style="flex: 1;">
+                        <label for="reportTypeSelect">Report Type</label>
+                        <select class="report-type-select" id="reportTypeSelect">
+                            <option value="hearing_schedule">Hearing Schedule Report</option>
+                            <option value="monthly">Monthly Case Report</option>
+                            <option value="settled">Settled Cases Report</option>
+                            <option value="unsettled">Unsettled Cases Report</option>
+                        </select>
+                    </div>
+                </div>
+                <h2>Reports Filter</h2>
+                <div class="filter-group">
+                    <div>
+                        <label for="startDate">Start Date</label>
+                        <input type="date" id="startDate">
+                    </div>
+                    <div>
+                        <label for="endDate">End Date</label>
+                        <input type="date" id="endDate">
+                    </div>
+                    <button class="btn-add" onclick="generateReport()">Generate Report</button>
+                    <button class="btn-add print-button" onclick="printReport()">Print Report</button>
+                </div>
+            </section>
+
+            <!-- Report Table -->
+            <section class="table-container report-table-section">
+                <table class="data-table report-table">
+                    <thead>
+                        <tr>
+                            <th>Case Number</th>
+                            <th>Complainant</th>
+                            <th>Complainant Address</th>
+                            <th>Offender</th>
+                            <th>Offender Address</th>
+                            <th>Complaint Type</th>
+                            <th>Hearing Date</th>
+                            <th>Hearing Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTableBody">
+                        <tr><td colspan="9" style="text-align: center;">Select a date range and click Generate Report</td></tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <script src="../js/reports.js?v=2"></script>
+    <script src="../js/profile.js?v=1"></script>
+    <script>
+        function showLogoutModal() {
+            document.getElementById('logoutModal').style.display = 'flex';
+        }
+
+        function closeLogoutModal() {
+            document.getElementById('logoutModal').style.display = 'none';
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeLogoutModal();
+            }
+        });
+    </script>
+</body>
+</html>
